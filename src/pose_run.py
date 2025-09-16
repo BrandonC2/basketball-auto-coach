@@ -4,7 +4,7 @@
 # - predictable output: list of {"frame": i, "kps":[[x,y,conf], ...] or None}
 # - speed/robustness: resize long side to 'imgsz', pick highest-confidence person only
 
-import argparse, json, cv2, numpy as np
+import argparse, json, cv2, numpy as np, os
 import torch
 from ultralytics import YOLO
 
@@ -82,6 +82,9 @@ def run_pose(video_path, out_json, imgsz=640, conf=0.4, device=None):
 
     cap.release()
 
+    # ensure output directory exists  
+    os.makedirs(os.path.dirname(out_json), exist_ok=True)
+
     # write json
     with open(out_json, "w") as f:
         json.dump(results, f)
@@ -99,5 +102,5 @@ if __name__ == "__main__":
 
     run_pose(args.video, args.out, imgsz=args.imgsz, conf=args.conf, device=args.device)
 
-# to run:
-# python pose_run.py --video data/raw_videos/shot1.mp4 --out data/poses/shot1.pose.json
+# from root, run:
+#  -m pose_run.py --video data/raw_videos/shot1.mp4 --out data/poses/shot1.pose.json
